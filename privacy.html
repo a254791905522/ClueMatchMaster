@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Privacy information for Clue Match Master — how the game treats your data on Apple devices.">
+    <title>Privacy — Clue Match Master</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #12151f;
+            --card: rgba(24, 28, 42, 0.92);
+            --amber: #e8a838;
+            --teal: #2ec4b6;
+            --cream: #f0e6d8;
+            --dim: #8b92a8;
+            --border: rgba(232, 168, 56, 0.2);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--cream);
+            min-height: 100vh;
+            line-height: 1.75;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 0% 0%, rgba(232, 168, 56, 0.07) 0%, transparent 45%),
+                radial-gradient(ellipse at 100% 100%, rgba(46, 196, 182, 0.06) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .noise-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--amber), var(--teal), transparent);
+            opacity: 0.35;
+            z-index: 2;
+        }
+
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 44px 20px 64px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .top {
+            animation: fadeUp 0.7s ease-out;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #2a3045, #1a1e2e);
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--amber);
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.75rem, 4vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .sub {
+            color: var(--dim);
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 28px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: #d4b896;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .back:hover {
+            background: rgba(232, 168, 56, 0.08);
+            border-color: rgba(232, 168, 56, 0.35);
+        }
+
+        .sheet {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 32px 40px;
+            animation: fadeUp 0.75s ease-out 0.1s both;
+        }
+
+        .stamp {
+            display: inline-block;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--bg);
+            background: linear-gradient(135deg, var(--teal), #1fa89c);
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .lead {
+            font-size: 1.05rem;
+            color: #c9c0b4;
+            padding-bottom: 24px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .snapshot {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .snapshot-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .snapshot-row .dot {
+            flex-shrink: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 6px;
+            background: var(--teal);
+            box-shadow: 0 0 0 3px rgba(46, 196, 182, 0.2);
+        }
+
+        .snapshot-row p {
+            font-size: 0.95rem;
+            color: #b8b2a8;
+        }
+
+        .snapshot-row strong {
+            color: var(--cream);
+            font-weight: 600;
+        }
+
+        dl.faq {
+            margin: 0;
+        }
+
+        dl.faq dt {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--amber);
+            margin-top: 28px;
+        }
+
+        dl.faq dt:first-child {
+            margin-top: 0;
+        }
+
+        dl.faq dd {
+            margin: 10px 0 0 0;
+            padding-left: 0;
+            font-size: 0.96rem;
+            color: #b8b2a8;
+        }
+
+        .fine-print {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px dashed rgba(232, 168, 56, 0.2);
+            font-size: 0.88rem;
+            color: var(--dim);
+        }
+
+        .fine-print a {
+            color: #d4b896;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .fine-print a:hover {
+            color: var(--cream);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.85rem;
+            color: #5c6378;
+        }
+
+        footer a {
+            color: var(--amber);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .sheet { padding: 26px 20px 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="noise-line" aria-hidden="true"></div>
+    <div class="wrap">
+        <div class="top">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">C</div>
+                <div>
+                    <h1>Privacy</h1>
+                    <p class="sub">Clue Match Master</p>
+                </div>
+            </div>
+            <a href="index.html" class="back">← Back to overview</a>
+        </div>
+
+        <article class="sheet">
+            <span class="stamp">Plain summary</span>
+            <p class="lead">This page explains, in everyday language, what happens to information when you play <strong style="color: var(--cream);">Clue Match Master</strong> on an iPhone or iPad. The game is designed so you are not asked to hand over personal details inside the app experience described here.</p>
+
+            <div class="snapshot" role="list">
+                <div class="snapshot-row" role="listitem">
+                    <span class="dot" aria-hidden="true"></span>
+                    <p><strong>Collection:</strong> The app does not gather personal data for its own use as described on the product page for this title.</p>
+                </div>
+                <div class="snapshot-row" role="listitem">
+                    <span class="dot" aria-hidden="true"></span>
+                    <p><strong>Accounts:</strong> You do not need a separate login provided by this page to enjoy the game.</p>
+                </div>
+                <div class="snapshot-row" role="listitem">
+                    <span class="dot" aria-hidden="true"></span>
+                    <p><strong>Distribution:</strong> You get the app through Apple’s App Store; Apple’s own terms and privacy notices apply to that part of the experience.</p>
+                </div>
+            </div>
+
+            <dl class="faq">
+                <dt>What this notice is for</dt>
+                <dd>It is a companion note for players who open the game from the App Store. It is meant to answer common questions in one place. If anything in the store listing or on your device differs, rely on the information Apple shows for the app at the time you install or update it.</dd>
+
+                <dt>Data and the game</dt>
+                <dd>According to the app’s stated practices, no data is collected from you through the game for tracking or profiling in the way some online services do. Gameplay-focused content (such as progress or preferences) may still exist only on your device in line with how mobile games typically work and with system tools you control.</dd>
+
+                <dt>Apple’s role</dt>
+                <dd>Downloading, updating, and billing (if you ever use in-app purchases) go through Apple. Apple processes certain information under its own policies. You can read more in <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer">Apple’s Privacy Policy</a>.</dd>
+
+                <dt>Children and families</dt>
+                <dd>The game is rated for a wide audience. Parents and guardians can use Screen Time and other iOS settings to manage installs, purchases, and play time.</dd>
+
+                <dt>Changes over time</dt>
+                <dd>App features and store disclosures can evolve. When you update the game or reinstall it, review the latest details shown on the App Store product page.</dd>
+            </dl>
+
+            <p class="fine-print">Last updated: April 21, 2026. This document is provided for convenience only and does not replace the privacy information presented by Apple or within the App Store listing for Clue Match Master.</p>
+        </article>
+
+        <footer>
+            <p>&copy; 2026 Clue Match Master. <a href="index.html">Overview</a></p>
+        </footer>
+    </div>
+</body>
+</html>

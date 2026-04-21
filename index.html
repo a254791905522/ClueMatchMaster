@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Clue Match Master — a relaxing 2D puzzle game. Read clues, match the right items, and use power-ups across clever levels on iPhone and iPad.">
+    <title>Clue Match Master — Clue &amp; Match Puzzle Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #12151f;
+            --bg-card: rgba(28, 32, 48, 0.82);
+            --amber: #e8a838;
+            --amber-soft: rgba(232, 168, 56, 0.15);
+            --teal: #2ec4b6;
+            --cream: #f0e6d8;
+            --muted: #8b92a8;
+            --line: rgba(232, 168, 56, 0.22);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 90% 60% at 15% 10%, rgba(232, 168, 56, 0.09) 0%, transparent 50%),
+                radial-gradient(ellipse 70% 50% at 90% 80%, rgba(46, 196, 182, 0.07) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 100%, rgba(30, 35, 55, 0.9) 0%, transparent 55%);
+            z-index: 0;
+        }
+
+        .pattern {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(232, 168, 56, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(232, 168, 56, 0.03) 1px, transparent 1px);
+            background-size: 56px 56px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .clue-float {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .clue-float span {
+            position: absolute;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            color: rgba(232, 168, 56, 0.06);
+            animation: drift 22s ease-in-out infinite;
+        }
+
+        .clue-float span:nth-child(1) { top: 8%; left: 5%; animation-delay: 0s; }
+        .clue-float span:nth-child(2) { top: 55%; right: 8%; animation-delay: -6s; }
+        .clue-float span:nth-child(3) { bottom: 12%; left: 18%; animation-delay: -12s; font-size: 2rem; color: rgba(46, 196, 182, 0.07); }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+            50% { transform: translate(12px, -20px) rotate(2deg); }
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(36px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 48px 20px 64px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+            animation: rise 0.85s ease-out;
+        }
+
+        .logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 112px;
+            height: 112px;
+            border-radius: 26px;
+            background: linear-gradient(145deg, #2a3045 0%, #1c2133 100%);
+            border: 1px solid var(--line);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            margin-bottom: 24px;
+            animation: pop 0.75s ease-out 0.1s both;
+        }
+
+        .logo-inner {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding: 14px;
+        }
+
+        .logo-inner .pair {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .logo-inner .pair.a { background: linear-gradient(135deg, var(--amber), #c98920); color: #1a1510; }
+        .logo-inner .pair.b { background: rgba(46, 196, 182, 0.25); color: var(--teal); border: 1px solid rgba(46, 196, 182, 0.35); }
+        .logo-inner .pair.c { background: rgba(240, 230, 216, 0.08); color: var(--cream); border: 1px dashed var(--line); }
+        .logo-inner .pair.d { background: linear-gradient(135deg, #3d4558, #2a3040); color: var(--amber); }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 3.35rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--cream);
+            margin-bottom: 10px;
+        }
+
+        h1 span {
+            color: var(--amber);
+        }
+
+        .tagline {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: var(--muted);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--amber-soft);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            color: #d4b896;
+        }
+
+        .hero {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 44px 40px;
+            margin-bottom: 36px;
+            backdrop-filter: blur(12px);
+            animation: rise 0.9s ease-out 0.15s both;
+        }
+
+        .hero h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.45rem, 3vw, 1.85rem);
+            font-weight: 600;
+            color: var(--cream);
+            text-align: center;
+            margin-bottom: 22px;
+            line-height: 1.35;
+        }
+
+        .hero h2 em {
+            font-style: normal;
+            color: var(--teal);
+        }
+
+        .description p {
+            font-size: 1.05rem;
+            line-height: 1.9;
+            color: #c9c0b4;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .description p:last-child {
+            margin-bottom: 0;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: rgba(18, 21, 31, 0.65);
+            border: 1px solid rgba(232, 168, 56, 0.12);
+            border-radius: 18px;
+            padding: 26px 22px;
+            text-align: center;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(232, 168, 56, 0.28);
+        }
+
+        .feature-card .icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.65;
+        }
+
+        .power-strip {
+            margin-top: 36px;
+            padding: 28px 24px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(46, 196, 182, 0.08), rgba(232, 168, 56, 0.06));
+            border: 1px solid rgba(46, 196, 182, 0.18);
+        }
+
+        .power-strip h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            color: var(--cream);
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .power-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .power-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .power-item strong {
+            font-family: 'Outfit', sans-serif;
+            color: var(--amber);
+            font-size: 0.88rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .power-item span {
+            font-size: 0.85rem;
+            color: #9aa0b0;
+            line-height: 1.5;
+        }
+
+        .visual-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 36px;
+            animation: rise 1s ease-out 0.35s both;
+        }
+
+        .chip {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: var(--bg-deep);
+        }
+
+        .chip:nth-child(1) { background: linear-gradient(135deg, var(--amber), #d4922a); }
+        .chip:nth-child(2) { background: linear-gradient(135deg, var(--teal), #1fa89c); color: #0c1816; }
+        .chip:nth-child(3) { background: rgba(240, 230, 216, 0.12); color: var(--cream); border: 1px dashed var(--line); }
+        .chip:nth-child(4) { background: linear-gradient(135deg, #4a5568, #374151); color: var(--amber); }
+        .chip:nth-child(5) { background: rgba(46, 196, 182, 0.2); color: var(--teal); border: 1px solid rgba(46, 196, 182, 0.35); }
+
+        .connector {
+            color: var(--muted);
+            font-size: 1.2rem;
+            opacity: 0.5;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-top: 40px;
+            animation: rise 1s ease-out 0.45s both;
+        }
+
+        .info-item {
+            background: rgba(28, 32, 48, 0.6);
+            border: 1px solid rgba(232, 168, 56, 0.1);
+            border-radius: 14px;
+            padding: 18px 14px;
+            text-align: center;
+        }
+
+        .info-item .label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .info-item .value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #d4c4ae;
+        }
+
+        .cta-section {
+            text-align: center;
+            margin-top: 48px;
+            animation: rise 1s ease-out 0.55s both;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, var(--amber) 0%, #c98920 100%);
+            color: #1a1510;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            padding: 16px 42px;
+            border-radius: 999px;
+            text-decoration: none;
+            box-shadow: 0 8px 32px rgba(232, 168, 56, 0.28);
+            border: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(232, 168, 56, 0.38);
+        }
+
+        .download-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 56px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(232, 168, 56, 0.1);
+            color: #5c6378;
+            font-size: 0.88rem;
+        }
+
+        footer a {
+            color: var(--amber);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .hero { padding: 28px 20px; }
+            .logo-wrap { width: 96px; height: 96px; }
+            .logo-inner .pair { width: 30px; height: 30px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="pattern"></div>
+    <div class="clue-float">
+        <span>?</span>
+        <span>✓</span>
+        <span>◇</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo-wrap" aria-hidden="true">
+                <div class="logo-inner">
+                    <div class="pair a">?</div>
+                    <div class="pair b">✓</div>
+                    <div class="pair c">◇</div>
+                    <div class="pair d">★</div>
+                </div>
+            </div>
+            <h1>Clue <span>Match</span> Master</h1>
+            <p class="tagline">Clues. Choices. Clever matches.</p>
+            <div class="badges">
+                <span class="badge">2D clue puzzles</span>
+                <span class="badge">Moves &amp; timer challenges</span>
+                <span class="badge">Power-ups</span>
+                <span class="badge">Ages 4+</span>
+                <span class="badge">Free on the App Store</span>
+            </div>
+        </header>
+
+        <section class="hero">
+            <h2>Relaxing puzzle rounds where every scene hides a <em>hint</em> — and every hint points to the right pick.</h2>
+            <div class="description">
+                <p><strong>Clue Match Master</strong> is a casual 2D puzzle game built around short clues and satisfying matches. You help characters get what they need by studying the scene, reading each clue, and choosing the correct object from what is on screen.</p>
+                <p>Levels mix things up: sometimes you work within a limited number of moves; other times you race the clock. When things get tricky, power-ups lend a hand — reveal the right object with a hint, skip ahead, add extra moves, or stretch the timer so you can finish in your own rhythm.</p>
+                <p>Whether you play for a quick break or a longer session, the focus stays on observation, light strategy, and that “aha” moment when the clue finally clicks.</p>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <span class="icon" aria-hidden="true">🔍</span>
+                    <h3>Clue-first gameplay</h3>
+                    <p>Short hints tie characters to the items they want. Read carefully — the answer is always in the details.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon" aria-hidden="true">🎯</span>
+                    <h3>Match what matters</h3>
+                    <p>Tap the object that fits the situation. Wrong picks cost you moves or time, so think before you choose.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon" aria-hidden="true">⚡</span>
+                    <h3>Varied level rules</h3>
+                    <p>Some stages limit moves; others use a timer. The goal shifts to keep puzzles fresh from round to round.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="icon" aria-hidden="true">✨</span>
+                    <h3>Help when you need it</h3>
+                    <p>Hint, Skip Level, +Moves, and +Timer are there so tough spots never ruin the fun.</p>
+                </div>
+            </div>
+
+            <div class="power-strip">
+                <h3>Power-ups at a glance</h3>
+                <div class="power-grid">
+                    <div class="power-item">
+                        <div>
+                            <strong>Hint</strong>
+                            <span>Surfaces the correct object when you are stuck.</span>
+                        </div>
+                    </div>
+                    <div class="power-item">
+                        <div>
+                            <strong>Skip Level</strong>
+                            <span>Jumps to the next challenge when you want a change of pace.</span>
+                        </div>
+                    </div>
+                    <div class="power-item">
+                        <div>
+                            <strong>+Moves</strong>
+                            <span>Extra moves for stages where every step counts.</span>
+                        </div>
+                    </div>
+                    <div class="power-item">
+                        <div>
+                            <strong>+Timer</strong>
+                            <span>More time when the countdown is tight.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-row" aria-hidden="true">
+                <div class="chip">1</div>
+                <span class="connector">→</span>
+                <div class="chip">?</div>
+                <span class="connector">→</span>
+                <div class="chip">✓</div>
+                <span class="connector">·</span>
+                <div class="chip">★</div>
+            </div>
+        </section>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="label">Price</div>
+                <div class="value">Free</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Category</div>
+                <div class="value">Games</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Size (approx.)</div>
+                <div class="value">155 MB</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Requires</div>
+                <div class="value">iOS 15+</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Devices</div>
+                <div class="value">iPhone &amp; iPad</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Language</div>
+                <div class="value">English</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Age</div>
+                <div class="value">4+</div>
+            </div>
+        </div>
+
+        <section class="cta-section">
+            <a href="https://apps.apple.com/us/app/clue-match-master/id6762604126?uo=4" class="download-btn" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                Download on the App Store
+            </a>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Clue Match Master. All rights reserved.</p>
+            <p><a href="privacy.html">Privacy Policy</a></p>
+        </footer>
+    </div>
+</body>
+</html>
